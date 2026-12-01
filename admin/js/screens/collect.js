@@ -180,7 +180,7 @@ Prefer groups in English-speaking countries that are active (several posts a day
 Search terms to start from (use Facebook search, Groups tab): ${(c.terms || []).join('; ')}. Follow "related groups" suggestions too.
 
 For each group, open its About section and write one line of JSON, nothing else on the line:
-{"type":"group","name":"","url":"https://www.facebook.com/groups/...","members":"12K","privacy":"public or private","activity":"e.g. 20 posts a day","promotion":"what the rules say about self-promotion, or 'not stated'","why":"who's in it and why it fits"}
+{"type":"group","name":"","url":"https://www.facebook.com/groups/...","members":"12K","privacy":"public or private","activity":"e.g. 20 posts a day","promotion":"what the rules say about self-promotion, or 'not stated'","why":"who's in it, a few words"}
 
 Go at a person's pace and stop if Facebook shows a warning or a captcha.
 
@@ -196,7 +196,7 @@ ${joined.length ? `- These groups I've joined:\n${joined.map((p) => `  - ${p.nam
 Skip: medical emergencies or questions that need a doctor, posts that are ads or selling something, posts with dozens of good answers already, and anything older than ${c.days || 3} days.
 
 For each post, open it so you have its own link (click the time stamp), then write one line of JSON, nothing else on the line:
-{"type":"post","url":"https://www.facebook.com/groups/.../posts/...","group":"group name","author":"first name only","posted":"as shown, e.g. 5h","text":"the post, up to 500 characters","reactions":0,"comments":0,"why":"what they need, in a few words"}
+{"type":"post","url":"https://www.facebook.com/groups/.../posts/...","group":"group name","author":"first name only","posted":"as shown, e.g. 5h","text":"the post, up to 500 characters","reactions":0,"comments":0}
 
 Go at a person's pace and stop if Facebook shows a warning or a captcha.
 
