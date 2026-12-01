@@ -54,7 +54,7 @@ export async function render(root, ctx) {
     let kind = lsGet('ld-q-kind', 'all');
     const list = await q(scoped(sb.from('inbox_items').select(COLS)).is('queue', null).eq('status', 'new')
       .order('found_at', { ascending: false }).limit(60));
-    const paste = h('textarea', { rows: 5, placeholder: 'Paste Claude’s picks here: one line per pick, “id | why | angle”' });
+    const paste = h('textarea', { rows: 5, placeholder: 'Paste Claude’s picks here: one line per pick, “id | angle” (a reason in between is optional)' });
     const result = h('p', { class: 'small' });
     const batchInfo = () => { try { const b = JSON.parse(lsGet('ld-q-batch', 'null')); return b ? `Last batch: ${b.ids.length} items, copied ${relDay(b.at.slice(0, 10))}.` : 'No batch copied yet.'; } catch { return ''; } };
     const info = h('p', { class: 'small' }, batchInfo());
@@ -74,7 +74,7 @@ export async function render(root, ctx) {
       const picks = parsePicks(paste.value);
       let batch = [];
       try { batch = JSON.parse(lsGet('ld-q-batch', 'null'))?.ids || []; } catch { /* none */ }
-      if (!picks.length) return toast('No picks found. Each line should start with an id, then | reason | angle.', { error: true });
+      if (!picks.length) return toast('No picks found. Each line should start with an id, then | angle.', { error: true });
       const pool = batch.length ? batch : (await q(scoped(sb.from('inbox_items').select('id')).is('queue', null).limit(5000))).map((x) => x.id);
       const byShort = new Map(pool.map((id) => [sid(id), id]));
       let picked = 0, unknown = 0;
@@ -239,7 +239,7 @@ ${flowBrief(flows)}
 Pick an item only if a thoughtful, helpful reply from me fits: someone asking for help or advice, describing a problem my work speaks to, or a discussion I can add something real to. Skip venting with nothing to answer, jokes, memes, people already well answered, mod or bot posts, and anything where a stranger's advice would be unwelcome. Never pick on the chance to sell. For Carna, no medical questions.
 
 Answer with one line per pick and nothing else:
-id | why it's worth it (a few words) | the angle for my reply (one line)
+id | the angle for my reply (one line)
 
 Items (id · flow · where · post or comment · thread title — text):
 ${items.map((x) => `${sid(x.id)} · ${x.flow_key || '?'} · ${where(x)} · ${x.kind} · ${oneLine(x.title, 120)} — ${oneLine(x.snippet, 280)}`).join('\n')}`;
@@ -291,14 +291,16 @@ Comment:
 ${x.draft.trim()}`).join('\n\n')}`;
 }
 
-// "abc12345 | reason | angle" (Claude sometimes adds bullets, backticks or a header row)
+// "abc12345 | angle", or "abc12345 | reason | angle" (the reason is optional).
+// Claude sometimes adds bullets, backticks or a header row.
 export function parsePicks(text) {
   const out = [];
   for (const line of String(text || '').split(/\r?\n/)) {
     const m = line.replace(/[`*]/g, '').match(/^\W*([0-9a-f]{8})\b\s*[|·:-]?\s*(.*)$/i);
     if (!m) continue;
-    const [reason = '', ...rest] = m[2].split('|').map((s) => s.trim());
-    out.push({ id: m[1].toLowerCase(), reason: reason.slice(0, 300), angle: rest.join(' | ').slice(0, 300) });
+    const parts = m[2].split('|').map((s) => s.trim());
+    const [reason, angle] = parts.length > 1 ? [parts[0], parts.slice(1).join(' | ')] : ['', parts[0]];
+    out.push({ id: m[1].toLowerCase(), reason: reason.slice(0, 300), angle: angle.slice(0, 300) });
   }
   return out;
 }
